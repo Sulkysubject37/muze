@@ -9,13 +9,12 @@ pub const ToolAdapter = struct {
     source_dirs: []const []const u8,
     skip_dirs: []const []const u8,
     source_root: []const u8,
-    extensions: []const []const u8, // Explicitly restricts headers e.g. &.{".c", ".cpp"}
+    extensions: []const []const u8,
     
     max_workers: u8,
     baseline_build_cmd: []const u8,
-    build_timeout_s: u32, // Enforces memory-bounded concurrency limit
+    build_timeout_s: u32,
     
-    // Lifecycle hooks
     initWorker: *const fn(alloc: std.mem.Allocator, io: std.Io, worker_dir: []const u8, baseline_dir: []const u8) anyerror!void,
     compileMutant: *const fn(alloc: std.mem.Allocator, io: std.Io, file_path: []const u8, worker_dir: []const u8) anyerror![]const u8,
     linkTarget: *const fn(alloc: std.mem.Allocator, io: std.Io, worker_dir: []const u8) anyerror!bool,

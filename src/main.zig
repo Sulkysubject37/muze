@@ -164,7 +164,7 @@ pub fn main(init: std.process.Init) !void {
     const cwd = std.Io.Dir.cwd();
 
     var args = try init.minimal.args.iterateAllocator(alloc);
-    _ = args.next(); // skip program name
+    _ = args.next();
 
     var tool_name: []const u8 = "samtools";
     var limit: u32 = std.math.maxInt(u32);
@@ -196,7 +196,6 @@ pub fn main(init: std.process.Init) !void {
     const adapter = try ToolAdapter.fromName(tool_name);
     std.debug.print("[muze] tool={s} root={s}\n", .{ adapter.name, adapter.source_root });
 
-    // --- Prepare baseline ---
     var runs_baseline = std.ArrayList(u8).empty;
     defer runs_baseline.deinit(alloc);
     try runs_baseline.appendSlice(alloc, "runs/");
@@ -253,7 +252,6 @@ pub fn main(init: std.process.Init) !void {
         std.debug.print("[muze] copying source tree -> {s}\n", .{runs_baseline.items});
         try sandbox.copyTree(alloc, io, adapter.source_root, runs_baseline.items);
 
-        // --- Baseline build + smoke ---
         var base_stdout = std.ArrayList(u8).empty;
         defer base_stdout.deinit(alloc);
         try base_stdout.appendSlice(alloc, runs_baseline.items);
@@ -278,7 +276,6 @@ pub fn main(init: std.process.Init) !void {
         std.debug.print("[muze] baseline already built at {s}, skipping baseline build\n", .{runs_baseline.items});
     }
 
-    // --- Parse target files, find matches ---
     var all_matches = std.ArrayList(MatchEntry).empty;
     defer {
         for (all_matches.items) |entry| {
@@ -329,7 +326,6 @@ pub fn main(init: std.process.Init) !void {
 
         const file_path_copy = try alloc.dupe(u8, rel_path);
         for (deduped.items) |m| {
-            // Which operator matched?
             var op_idx: usize = 0;
             for (registry.all, 0..) |op, oi| {
                 if (op.predicate(&ir, m.node_idx)) { op_idx = oi; break; }
@@ -367,7 +363,6 @@ pub fn main(init: std.process.Init) !void {
         return;
     }
 
-        // --- Generate and run mutants ---
     const cpu_count: usize = adapter.max_workers;
     var workers = try alloc.alloc(std.Thread, cpu_count);
     defer alloc.free(workers);

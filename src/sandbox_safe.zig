@@ -1,6 +1,5 @@
 const std = @import("std");
 
-// IPC Binary Structs (The ABI)
 pub const MuzeIpcPacket = extern struct {
     magic_seed: u32,
     domain_id: u8,
@@ -10,7 +9,6 @@ pub const MuzeIpcPacket = extern struct {
 };
 
 
-// Memory-Safe Zig Biological Sandbox
 pub fn bwt_backward_search(
     pattern: []const u8,
     count_table: []const u32,
@@ -330,41 +328,34 @@ extern "c" fn read(fd: c_int, buf: *anyopaque, count: usize) isize;
 extern "c" fn write(fd: c_int, buf: *const anyopaque, count: usize) isize;
 
 
-// IPC Receiver Harness
 pub fn main() !void {
     var packet: MuzeIpcPacket = undefined;
     
-    // Read the strictly packed ABI struct from stdin (fd 0)
     const bytes_read = read(0, std.mem.asBytes(&packet).ptr, @sizeOf(MuzeIpcPacket));
     if (bytes_read != @sizeOf(MuzeIpcPacket)) {
-        return; // Silent exit on bad IPC
+        return;
     }
 
     if (packet.magic_seed != 0x5BD1E995) {
-        return; // Reject unauthorized payload
+        return;
     }
 
-    // Execute Domain based on ID
     if (packet.domain_id == 1) {
-        // Run BWA
         var sp: u32 = 0;
         var ep: u32 = 0;
         const count_table = [_]u32{ 0, 1, 2, 3 };
-        // occ_table must be bwt_len * 4 entries. bwt_len = 4 → 16 entries minimum.
         const occ_table = [_]u32{
-            0, 0, 0, 0, // row 0
-            0, 0, 0, 0, // row 1
-            0, 0, 0, 0, // row 2
-            0, 0, 0, 0, // row 3
+            0, 0, 0, 0,
+            0, 0, 0, 0,
+            0, 0, 0, 0,
+            0, 0, 0, 0,
         };
         bwt_backward_search("ACGT", &count_table, &occ_table, 4, &sp, &ep);
         packet.payload_u64 = sp;
     } else if (packet.domain_id == 2) {
-        // Run Kraken minimizer
         const result = sliding_window_minimizer("ACGTAACCGGTT", 4, 8);
         packet.payload_u64 = result;
     } else if (packet.domain_id == 3) {
-        // Run RAxML LCA
         const tree = [_]TreeNode{
             .{ .parent = 0, .depth = 0 },
             .{ .parent = 0, .depth = 1 },
@@ -375,14 +366,12 @@ pub fn main() !void {
         const result = get_lca(3, 4, &tree);
         packet.payload_u64 = result;
     } else if (packet.domain_id == 4) {
-        // Run GROMACS Lennard-Jones
         const px = [_]f64{ 0.0, 1.2 };
         const py = [_]f64{ 0.0, 0.0 };
         const pz = [_]f64{ 0.0, 0.0 };
         const e = lennard_jones_potential(&px, &py, &pz, 10.0, 2.0);
         packet.payload_f64_1 = e;
     } else if (packet.domain_id == 5) {
-        // Run Transcriptomics Canonical K-mer
         const seq = "ACGT";
         const kmer = encode_kmer(seq, 4);
         const result = get_canonical_kmer(kmer, 4);
@@ -554,7 +543,6 @@ pub fn jellyfish_cas_counter(val: u64) u64 {
     return count;
 }
 
-// --- Kallisto ---
 
 pub fn kallisto_ec_intersect(read_set: u32, ec_set: u32) u32 {
     var result: u32 = 0;
@@ -605,7 +593,6 @@ pub fn kallisto_umi_match(dist: u32, threshold: u32) u8 {
     return 0;
 }
 
-// --- SAMtools ---
 
 pub fn samtools_bed_overlap(pos: u32, beg: u32, end: u32) u8 {
     if (pos >= beg and pos < end) {
@@ -646,7 +633,6 @@ pub fn samtools_proper_pair(flag1: u32, flag2: u32) u8 {
     return 0;
 }
 
-// --- BWA ---
 
 pub fn bwa_sentinel_shift(k_in: u32, primary: u32) u32 {
     var k = k_in;
@@ -689,7 +675,6 @@ pub fn bwa_insert_lower_bound(p25: f64, p75: f64, bound: f64) f64 {
     return p25 - bound * (p75 - p25);
 }
 
-// --- Salmon ---
 
 pub fn salmon_rc_index(idx: u32, seq_len: u32) u32 {
     return seq_len - 1 - idx;
@@ -727,7 +712,6 @@ pub fn salmon_cigar_state(op: u8) u8 {
     return op;
 }
 
-// --- GROMACS ---
 
 pub fn gromacs_leapfrog_step(x: f64, v: f64, dt: f64) f64 {
     return x + v * dt;
@@ -754,7 +738,6 @@ pub fn gromacs_spring_force(k: f64, dev: f64) f64 {
     return -k * dev;
 }
 
-// --- Foldseek ---
 
 pub fn foldseek_cbeta_geometry(u_1: f64, u_2: f64) f64 {
     return -0.333333 * u_1 + 0.5 * u_2;
@@ -792,7 +775,6 @@ pub fn foldseek_evalue_mu(nn_out: f64) f64 {
     return nn_out * 0.175 + 0.5;
 }
 
-// --- RAxML ---
 
 pub fn raxml_freq_invalid(base_freq: f64) u8 {
     if (base_freq < 0.0 or base_freq >= 1.0) {
@@ -837,7 +819,6 @@ pub fn raxml_split_conflict(is_compatible: u8) u8 {
     return 0;
 }
 
-// --- IQ-TREE ---
 
 pub fn iqtree_bootstrap_replace(replace_flag: u8) u8 {
     if (replace_flag == 1) {

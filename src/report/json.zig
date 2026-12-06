@@ -1,4 +1,3 @@
-// Created by Sulkysubject37
 const std = @import("std");
 
 pub const MutantRecord = struct {

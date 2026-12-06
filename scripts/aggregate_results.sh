@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# ==============================================================================
-# aggregate_results.sh
-# Automated Data Aggregator for MUZE Empirical Mutation Testing Campaigns
-# Evaluates runs/*/report.json across 10 Computational Biology Paradigms
-# Pure POSIX Shell + jq + awk (Strict Zero Python Implementation)
-# ==============================================================================
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -31,7 +25,6 @@ for i in "${!TOOLS[@]}"; do
         continue
     fi
 
-    # Extract counts using jq and stream to awk
     jq -r '.mutants[] | [.class, .verdict] | @tsv' "${REPORT}" | awk -v tool="${TOOL}" -v label="${LABEL}" '
     BEGIN {
         gk = 0; gs = 0; ginv = 0;
@@ -63,7 +56,6 @@ for i in "${!TOOLS[@]}"; do
     }' >> "${TMP_DATA}"
 done
 
-# Render Comprehensive Markdown Summary and Compute Statistical Significance
 awk -F'\t' '
 BEGIN {
     printf "\n| %-25s | %5s | %5s | %5s | %5s | %7s | %7s | %7s | %-12s |\n", \
@@ -115,15 +107,10 @@ END {
     printf "| %-25s | %5d | %5d | %5d | %5d | %6.2f%% | %6.2f%% | %6.2f%% | %-12s |\n\n", \
         "TOTAL (10 Paradigms)", tot_eval, tot_val, tot_k, tot_s, tot_ms_gen, tot_ms_bio, tot_ms_all, "Macro-Parity";
 
-    # Compute Statistical Tests across Aggregate 2x2 Contingency Table
-    #           Killed   Survived
-    # Bio       tot_bk   tot_bs
-    # Gen       tot_gk   tot_gs
     tot_bs = tot_bv - tot_bk;
     tot_gs = tot_gv - tot_gk;
     N = tot_val;
 
-    # Expected Frequencies
     e_bk = (tot_bv * tot_k) / N;
     e_bs = (tot_bv * tot_s) / N;
     e_gk = (tot_gv * tot_k) / N;

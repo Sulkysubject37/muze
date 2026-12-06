@@ -6,18 +6,16 @@
 #include <stdlib.h>
 #include <math.h>
 
-// IPC Binary Structs (The ABI)
 #pragma pack(push, 1)
 typedef struct {
-    uint32_t magic_seed; // Deterministic state injection (e.g., 0x5BD1E995)
-    uint8_t domain_id;   // 1=Genomics, 2=Transcriptomics, etc.
+    uint32_t magic_seed;
+    uint8_t domain_id;
     double payload_f64_1;
     double payload_f64_2;
     uint64_t payload_u64;
 } MuzeIpcPacket;
 #pragma pack(pop)
 
-// Native C Biological Sandbox
 void bwt_backward_search(const uint8_t* pattern, size_t pat_len, 
                          const uint32_t* count_table, 
                          const uint32_t* occ_table, size_t bwt_len,
@@ -111,7 +109,6 @@ uint64_t sliding_window_minimizer(const char* seq, size_t seq_len, size_t k, siz
     }
     return min_hash;
 }
-// --- Parity additions: Kraken2 / Jellyfish functions ---
 
 uint32_t kraken2_translate(size_t seq_len) {
     uint32_t total_frames = 0;
@@ -141,7 +138,6 @@ uint64_t jellyfish_cas_counter(uint64_t val) {
     return count;
 }
 
-// --- Kallisto ---
 
 uint32_t kallisto_ec_intersect(uint32_t read_set, uint32_t ec_set) {
     uint32_t result = 0;
@@ -190,7 +186,6 @@ uint8_t kallisto_umi_match(uint32_t dist, uint32_t threshold) {
     return 0;
 }
 
-// --- SAMtools ---
 
 uint8_t samtools_bed_overlap(uint32_t pos, uint32_t beg, uint32_t end) {
     if (pos >= beg && pos < end) {
@@ -231,7 +226,6 @@ uint8_t samtools_proper_pair(uint32_t flag1, uint32_t flag2) {
     return 0;
 }
 
-// --- BWA ---
 
 uint32_t bwa_sentinel_shift(uint32_t k, uint32_t primary) {
     if (k >= primary) {
@@ -273,7 +267,6 @@ double bwa_insert_lower_bound(double p25, double p75, double bound) {
     return p25 - bound * (p75 - p25);
 }
 
-// --- Salmon ---
 
 uint32_t salmon_rc_index(uint32_t idx, uint32_t seq_len) {
     return seq_len - 1 - idx;
@@ -311,7 +304,6 @@ uint8_t salmon_cigar_state(uint8_t op) {
     return op;
 }
 
-// --- GROMACS ---
 
 double gromacs_leapfrog_step(double x, double v, double dt) {
     return x + v * dt;
@@ -338,7 +330,6 @@ double gromacs_spring_force(double k, double dev) {
     return -k * dev;
 }
 
-// --- Foldseek ---
 
 double foldseek_cbeta_geometry(double u1, double u2) {
     return -0.333333 * u1 + 0.5 * u2;
@@ -376,7 +367,6 @@ double foldseek_evalue_mu(double nn_out) {
     return nn_out * 0.175 + 0.5;
 }
 
-// --- RAxML ---
 
 uint8_t raxml_freq_invalid(double base_freq) {
     if (base_freq < 0.0 || base_freq >= 1.0) {
@@ -421,7 +411,6 @@ uint8_t raxml_split_conflict(uint8_t is_compatible) {
     return 0;
 }
 
-// --- IQ-TREE ---
 
 uint8_t iqtree_bootstrap_replace(uint8_t replace_flag) {
     if (replace_flag == 1) {
@@ -464,7 +453,6 @@ double iqtree_weight_normalize(double weight, double sum) {
     return weight / sum;
 }
 
-// --- IPC entry point ---
 
 static int read_exact(void* buf, size_t n) {
     size_t got = 0; uint8_t* p = (uint8_t*)buf;
@@ -498,7 +486,7 @@ int main(void) {
     switch (packet.domain_id) {
         case 1: {
             static const uint32_t count_table[4] = {0,1,2,3};
-            static const uint32_t occ_table[16]  = {0}; // bwt_len * 4
+            static const uint32_t occ_table[16]  = {0};
             uint32_t sp = 0, ep = 0;
             const uint8_t pattern[4] = {'A','C','G','T'};
             bwt_backward_search(pattern, 4, count_table, occ_table, 4, &sp, &ep);

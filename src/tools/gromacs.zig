@@ -13,7 +13,6 @@ fn initWorker(alloc: std.mem.Allocator, io: std.Io, worker_dir: []const u8, base
 fn compileMutant(alloc: std.mem.Allocator, io: std.Io, file_path: []const u8, worker_dir: []const u8) anyerror![]const u8 {
     _ = sandbox.exec(alloc, io, "ccache -z", worker_dir, 10, "/dev/null", "/dev/null") catch {};
     
-    // Write a compilation script
     const script_content = 
         \\#!/bin/bash
         \\FILE=$1

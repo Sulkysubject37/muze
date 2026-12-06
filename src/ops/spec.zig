@@ -1,4 +1,3 @@
-// Created by Sulkysubject37
 const IR = @import("../ir/soa.zig").IR;
 const Lang = @import("../ir/kinds.zig").Lang;
 
@@ -15,9 +14,7 @@ pub const Operator = struct {
     class: Class,
     langs: []const Lang,
 
-    /// Predicate over IR. Returns true if node `i` matches this operator.
     predicate: *const fn (ir: *const IR, i: u32) bool,
 
-    /// Bytes that replace the operator token (op_start..op_end).
     replacement: []const u8,
 };

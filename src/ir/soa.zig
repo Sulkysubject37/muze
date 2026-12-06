@@ -1,4 +1,3 @@
-// Created by Sulkysubject37
 const std = @import("std");
 const Kind = @import("kinds.zig").Kind;
 const Lang = @import("kinds.zig").Lang;
@@ -22,7 +21,6 @@ pub const IR = struct {
     src:         []const u8,
     n:           usize,
 
-    // Capacity-tracking arrays (private).
     cap:         usize,
 
     pub fn init(arena: *std.heap.ArenaAllocator, src: []const u8, cap: usize) !IR {

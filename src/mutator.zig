@@ -1,7 +1,5 @@
 const std = @import("std");
 
-/// MUZE: Mutator Utility for Zero-memory-fault Evaluations
-/// Phase 1 & 2: Ingests the Sandbox and Parses the AST for targets.
 pub fn main(init: std.process.Init) !void {
     var arena = std.heap.ArenaAllocator.init(init.gpa);
     defer arena.deinit();
@@ -10,10 +8,8 @@ pub fn main(init: std.process.Init) !void {
     std.debug.print("Initializing MUZE AST Parser...\n", .{});
     _ = system("rm -rf tmp && mkdir -p tmp");
 
-    // Phase 1: Ingest sandbox_safe.zig (Compile-Time Embedding for absolute robustness)
     const source = @embedFile("sandbox_safe.zig");
     
-    // Phase 2: Parse AST natively (std.zig.Ast) & Extract Targets
     var ast = try std.zig.Ast.parse(allocator, source, .zig);
     defer ast.deinit(allocator);
 
@@ -45,7 +41,6 @@ pub fn main(init: std.process.Init) !void {
 
     std.debug.print("Successfully parsed embedded sandbox_safe.zig. Total tokens: {d}\n", .{ast.tokens.len});
 
-    // Biological Mutator Patch Included via ed/sed logic
     const BioMutator = struct {
         name: []const u8,
         target_sequence: []const []const u8,
@@ -69,7 +64,6 @@ pub fn main(init: std.process.Init) !void {
         .{ .name = "Kraken2 Junk DNA Masking Threshold Fault", .target_sequence = &[_][]const u8{"*", "10", ">", "threshold"}, .mutate_idx = 2, .replacement = ">=" },
         .{ .name = "Jellyfish Bloom Filter Saturation", .target_sequence = &[_][]const u8{"k_hashes", "=", "3"}, .mutate_idx = 2, .replacement = "1" },
         .{ .name = "Jellyfish CAS Counter Overflow", .target_sequence = &[_][]const u8{"count", "<", "max_count"}, .mutate_idx = 1, .replacement = "<=" },
-        // --- Kallisto ---
         .{ .name = "Kallisto EC Logical Union Fault",
            .target_sequence = &[_][]const u8{"0", "and", "(", "ec_set"},
            .mutate_idx = 1, .replacement = "or" },
@@ -94,7 +88,6 @@ pub fn main(init: std.process.Init) !void {
         .{ .name = "Kallisto UMI Threshold Tightening Fault",
            .target_sequence = &[_][]const u8{"dist", "<=", "threshold"},
            .mutate_idx = 1, .replacement = "<" },
-        // --- SAMtools ---
         .{ .name = "SAMtools BED Half-Open Interval Fault",
            .target_sequence = &[_][]const u8{"pos", "<", "end"},
            .mutate_idx = 1, .replacement = "<=" },
@@ -113,7 +106,6 @@ pub fn main(init: std.process.Init) !void {
         .{ .name = "SAMtools Proper Pair Logical Fault",
            .target_sequence = &[_][]const u8{"0", "and", "("},
            .mutate_idx = 1, .replacement = "or" },
-        // --- BWA ---
         .{ .name = "BWA Sentinel Shift Boundary Fault",
            .target_sequence = &[_][]const u8{"k", ">=", "primary"},
            .mutate_idx = 1, .replacement = ">" },
@@ -135,7 +127,6 @@ pub fn main(init: std.process.Init) !void {
         .{ .name = "BWA Insert Size Arithmetic Fault",
            .target_sequence = &[_][]const u8{"p25", "-", "bound"},
            .mutate_idx = 1, .replacement = "+" },
-        // --- Salmon ---
         .{ .name = "Salmon Reverse Complement Index Fault",
            .target_sequence = &[_][]const u8{"seq_len", "-", "1"},
            .mutate_idx = 1, .replacement = "+" },
@@ -154,7 +145,6 @@ pub fn main(init: std.process.Init) !void {
         .{ .name = "Salmon CIGAR State Mapping Fault",
            .target_sequence = &[_][]const u8{"op", "==", "1"},
            .mutate_idx = 1, .replacement = "!=" },
-        // --- GROMACS ---
         .{ .name = "GROMACS Leapfrog Integrator Sign Fault",
            .target_sequence = &[_][]const u8{"x", "+", "v"},
            .mutate_idx = 1, .replacement = "-" },
@@ -173,7 +163,6 @@ pub fn main(init: std.process.Init) !void {
         .{ .name = "GROMACS Umbrella Spring Sign Fault",
            .target_sequence = &[_][]const u8{"return", "-", "k"},
            .mutate_idx = 1, .replacement = " " },
-        // --- Foldseek ---
         .{ .name = "Foldseek C-Beta Geometry Coefficient Fault",
            .target_sequence = &[_][]const u8{"0.333333", "*", "u_1"},
            .mutate_idx = 0, .replacement = "0.5" },
@@ -192,7 +181,6 @@ pub fn main(init: std.process.Init) !void {
         .{ .name = "Foldseek E-value Scaling Constant Fault",
            .target_sequence = &[_][]const u8{"*", "0.175"},
            .mutate_idx = 1, .replacement = "0.5" },
-        // --- RAxML ---
         .{ .name = "RAxML Base Frequency Bound Fault",
            .target_sequence = &[_][]const u8{"base_freq", ">=", "1.0"},
            .mutate_idx = 1, .replacement = ">" },
@@ -211,7 +199,6 @@ pub fn main(init: std.process.Init) !void {
         .{ .name = "RAxML Bipartition Conflict Inversion Fault",
            .target_sequence = &[_][]const u8{"is_compatible", "==", "0"},
            .mutate_idx = 1, .replacement = "!=" },
-        // --- IQ-TREE ---
         .{ .name = "IQ-TREE Bootstrap Replacement Mode Fault",
            .target_sequence = &[_][]const u8{"replace_flag", "==", "1"},
            .mutate_idx = 1, .replacement = "!=" },
@@ -232,30 +219,18 @@ pub fn main(init: std.process.Init) !void {
            .mutate_idx = 1, .replacement = "*" },
     };
 
-    // Cache token tag and start arrays once — indexed access is what we need.
     const tags   = ast.tokens.items(.tag);
     const starts = ast.tokens.items(.start);
 
     var target_count: usize = 0;
 
-    // AST Traversal: Hunt for biological structural faults.
-    //
-    // Invariant: no matched token position may be a comment, doc comment,
-    // or any fragment of a string/char literal. This makes the operator
-    // table safe against accidental hits inside documentation or data.
     var i: usize = 0;
     outer: while (i < ast.tokens.len) : (i += 1) {
         pattern: for (bio_mutators) |mut| {
-            // Bounds: the full pattern must fit within the remaining token stream.
             if (i + mut.target_sequence.len > ast.tokens.len) continue :pattern;
 
-            // Invariant: mutate_idx must address a token inside the pattern.
             std.debug.assert(mut.mutate_idx < mut.target_sequence.len);
 
-            // Pass 1 — reject any position whose tag marks it as
-            // comment text or literal payload. Zig's tokenizer emits
-            // each of these constructs as a single token, so this
-            // eliminates the entire class of shadow matches.
             for (0..mut.target_sequence.len) |j| {
                 const tok_idx = @as(u32, @intCast(i + j));
                 if (in_test_block(test_ranges.items, tok_idx)) continue :pattern;
@@ -268,7 +243,6 @@ pub fn main(init: std.process.Init) !void {
                 }
             }
 
-            // Pass 2 — compare the textual slice of every token.
             for (mut.target_sequence, 0..) |expected_tok, j| {
                 const tok_idx = i + j;
                 if (!std.mem.eql(u8, ast.tokenSlice(@intCast(tok_idx)), expected_tok)) {
@@ -276,7 +250,6 @@ pub fn main(init: std.process.Init) !void {
                 }
             }
 
-            // Match confirmed — splice the mutated token.
             const mutate_token_idx: usize = i + mut.mutate_idx;
             const start_byte = starts[mutate_token_idx];
             const end_byte   = start_byte + ast.tokenSlice(@intCast(mutate_token_idx)).len;
@@ -303,11 +276,10 @@ pub fn main(init: std.process.Init) !void {
             mutant_source.deinit(allocator);
 
             target_count += 1;
-            i += mut.target_sequence.len; // Skip past this match.
+            i += mut.target_sequence.len;
             continue :outer;
         }
     }
-    // ---------- Phase 2b: Generic operators, one per function per class ----------
 
     const GenPattern = struct {
         tokens: []const []const u8,
@@ -390,7 +362,6 @@ pub fn main(init: std.process.Init) !void {
     
     std.debug.print("\nPhase 1, 2, & 3 Complete. Generated {d} biological & generic mutants in tmp/.\n", .{target_count});
 
-    // ---------- Phase 3B: Compile once + TCE filter ----------
 
     const fp_base = std.c.fopen("tmp/baseline.zig", "w") orelse return error.CreateFileFailed;
     _ = std.c.fwrite(source.ptr, 1, source.len, fp_base);
@@ -448,12 +419,10 @@ pub fn main(init: std.process.Init) !void {
     std.debug.print("\n[done] {d} valid, {d} equivalent, {d} invalid\n",
         .{ compiled.items.len, equivalent_count, invalid_count });
 
-    // --- Compile the unmutated baseline as a runnable exe ---
     _ = system("cp tmp/baseline.zig src/sandbox_safe.zig.tmp");
     _ = system("cp tmp/baseline.zig tmp/sandbox_safe_baseline.zig");
     _ = system("zig build-exe -lc tmp/sandbox_safe_baseline.zig -femit-bin=tmp/sandbox_safe_baseline 2>/dev/null");
 
-    // ---------- Phase 4 & 5: run each compiled mutant across all domains ----------
 
     const mutant_killed = try allocator.alloc(bool, target_count);
     defer allocator.free(mutant_killed);
@@ -491,7 +460,6 @@ pub fn main(init: std.process.Init) !void {
         _ = std.c.fwrite(std.mem.asBytes(&packet).ptr, 1, @sizeOf(MuzeIpcPacket), fp_out);
         _ = std.c.fclose(fp_out);
 
-        // --- Baseline run (unmutated) for this domain ---
         var baseline_result: MuzeIpcPacket = std.mem.zeroes(MuzeIpcPacket);
         var baseline_ok = false;
         {
@@ -571,7 +539,6 @@ pub fn main(init: std.process.Init) !void {
                         std.debug.print("  Mutant {d}: [KILLED] exit {d}\n", .{ cm, code });
                         mutant_killed[cm] = true;
                     } else {
-                        // Exit 0 — compare output packet to baseline.
                         var mres: MuzeIpcPacket = std.mem.zeroes(MuzeIpcPacket);
                         const fp_m = std.c.fopen("tmp/result.bin", "rb");
                         if (fp_m == null) {
@@ -594,9 +561,6 @@ pub fn main(init: std.process.Init) !void {
         }
     }
 
-    // --- Determine class boundary ---
-    // Bio mutants are generated first; generic mutants append afterward.
-    // Verify by counting [BIOLOGICAL FAULT INJECTED] lines in the log.
     const BIO_COUNT: usize = 65;
 
     var bio_total: usize = 0;
@@ -672,7 +636,6 @@ pub fn main(init: std.process.Init) !void {
     );
 }
 
-// IPC ABI Definition
 pub const MuzeIpcPacket = extern struct {
     magic_seed: u32,
     domain_id: u8,

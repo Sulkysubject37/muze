@@ -1,10 +1,5 @@
 # MUZE: Mutator Utility for Zero-memory-fault Evaluations
 
-[![CI](https://github.com/Sulkysubject37/muze/actions/workflows/ci.yml/badge.svg)](https://github.com/Sulkysubject37/muze/actions/workflows/ci.yml)
-[![Language](https://img.shields.io/badge/language-Zig%200.16-orange.svg)]()
-[![Target Paradigms](https://img.shields.io/badge/paradigms-10%20Bioinformatics%20Systems-blue.svg)]()
-[![License](https://img.shields.io/badge/license-Academic%20Research-lightgrey.svg)]()
-
 **MUZE** is a specialized mutation testing orchestrator engineered to evaluate domain-specific biological faults against generic software faults in computational biology software.
 
 Bioinformatics software routinely executes floating-point simulations, probabilistic graphs, heuristic sequence alignments, and continuous numerical optimizations, establishing a pervasive oracle problem. MUZE investigates whether developer-written test suites detect biological logic corruption within the algorithmic core, or whether they primarily verify program execution completion and syntactic scaffolding.

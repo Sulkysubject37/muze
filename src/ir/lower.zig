@@ -1,4 +1,3 @@
-// Created by Sulkysubject37
 const std = @import("std");
 const ts = @import("../ts/runtime.zig");
 const Kind = @import("kinds.zig").Kind;
@@ -51,8 +50,6 @@ fn walk(
 const OpRange = struct { start: u32, end: u32 };
 
 fn findOperatorToken(node: ts.TSNode) ?OpRange {
-    // Scan all children (named and anonymous) for the first token that
-    // sits strictly between the first and last named children.
     const total = ts.ts_node_child_count(node);
     const named = ts.ts_node_named_child_count(node);
     if (named < 2) return null;

@@ -10,7 +10,6 @@ pub fn run(
     mutant_dir: []const u8,
     run_dir: []const u8,
 ) !Verdict {
-    // 1. Build
     var build_stdout = std.ArrayList(u8).empty;
     defer build_stdout.deinit(allocator);
     try build_stdout.appendSlice(allocator, run_dir);
@@ -34,7 +33,6 @@ pub fn run(
     if (build_res.timed_out) return .timeout;
     if (build_res.signaled or build_res.exit_code != 0) return .invalid;
 
-    // 2. Test
     var test_stdout = std.ArrayList(u8).empty;
     defer test_stdout.deinit(allocator);
     try test_stdout.appendSlice(allocator, run_dir);

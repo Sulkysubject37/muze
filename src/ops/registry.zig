@@ -1,4 +1,3 @@
-// Created by Sulkysubject37
 const std = @import("std");
 const IR = @import("../ir/soa.zig").IR;
 const NIL = @import("../ir/soa.zig").NIL;
@@ -89,7 +88,6 @@ fn predBioDtDiv(ir: *const IR, i: u32) bool {
     return false;
 }
 
-// IQ-TREE Evolutionary Substitution & Phylogenetic Operators
 fn predBioStateFreqMul(ir: *const IR, i: u32) bool {
     if (!isBinaryOp(ir, i, "*")) return false;
     const l = childAt(ir, i, 0);
@@ -248,7 +246,6 @@ fn predBioProbSub(ir: *const IR, i: u32) bool {
            (std.mem.indexOf(u8, r_text, "freq") != null or std.mem.indexOf(u8, r_text, "mu") != null or std.mem.indexOf(u8, r_text, "exp") != null or std.mem.indexOf(u8, r_text, "diagonal") != null);
 }
 
-// BWA Short-Read Alignment & BWT Operators
 fn predBioBwtL2Plus(ir: *const IR, i: u32) bool {
     if (!isBinaryOp(ir, i, "+")) return false;
     const l = childAt(ir, i, 0);
@@ -705,7 +702,6 @@ pub const all = [_]Operator{
 
     .{ .name = "BIO: pos + 1 to pos - 1", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = predBioPosPlusOne, .replacement = "-" },
     .{ .name = "BIO: overlap < end to <= end", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = predBioOverlapLt, .replacement = "<=" },
-    // GROMACS Molecular Dynamics & Water Physics Operators
     .{ .name = "BIO: Leapfrog dt addition to subtraction", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = predBioLeapfrogSign, .replacement = "-" },
     .{ .name = "BIO: MD Timestep dt Multiply to Divide", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = predBioDtMul, .replacement = "/" },
     .{ .name = "BIO: MD Timestep dt Divide to Multiply", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = predBioDtDiv, .replacement = "*" },
@@ -724,7 +720,6 @@ pub const all = [_]Operator{
     .{ .name = "BIO: Forcefield fudgeQQ to fudgeLJ", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("fudgeQQ"), .replacement = "fudgeLJ" },
     .{ .name = "BIO: Forcefield fudgeLJ to fudgeQQ", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("fudgeLJ"), .replacement = "fudgeQQ" },
 
-    // IQ-TREE Evolutionary & Phylogenetic Operators
     .{ .name = "BIO: Detailed Balance State Frequency Multiply to Divide", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = predBioStateFreqMul, .replacement = "/" },
     .{ .name = "BIO: Detailed Balance State Frequency Divide to Multiply", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = predBioStateFreqDiv, .replacement = "*" },
     .{ .name = "BIO: Substitution Rate Normalization Divide to Multiply", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = predBioRateNormDiv, .replacement = "*" },
@@ -748,7 +743,6 @@ pub const all = [_]Operator{
     .{ .name = "BIO: Invariable Sites Bound Tolerance Swap", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("MIN_PINVAR"), .replacement = "TOL_PINVAR" },
     .{ .name = "BIO: Zero Frequency Threshold Swap", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("ZERO_FREQ"), .replacement = "MIN_RATE" },
 
-    // BWA Short-Read Alignment & BWT Operators
     .{ .name = "BIO: FM-Index Interval Lower Bound Plus to Minus", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = predBioBwtL2Plus, .replacement = "-" },
     .{ .name = "BIO: BWT Suffix Match Length Plus to Minus", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = predBioBwtMatchLen, .replacement = "-" },
     .{ .name = "BIO: BWT 2Occ Interval Query Rank Minus to Plus", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = predBioBwt2OccMinus, .replacement = "+" },
@@ -810,7 +804,6 @@ pub const all = [_]Operator{
     .{ .name = "BIO: BNS Reverse Strand Coordinate Offset Minus to Plus", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = predBioBnsCoordSub, .replacement = "+" },
     .{ .name = "BIO: BWA Alignment Score Flag Tag Swap", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("NM"), .replacement = "AS" },
     .{ .name = "BIO: BWA CIGAR Length Shift", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("n_cigar"), .replacement = "n_cigar_" },
-    // RAxML-NG Domain Biological Operators
     .{ .name = "BIO: RAxML Gamma Rates Mode Mean to Median", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("CORAX_GAMMA_RATES_MEAN"), .replacement = "CORAX_GAMMA_RATES_MEDIAN" },
     .{ .name = "BIO: RAxML Param Frequencies to Subst Rates Swap", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("CORAX_OPT_PARAM_FREQUENCIES"), .replacement = "CORAX_OPT_PARAM_SUBST_RATES" },
     .{ .name = "BIO: RAxML Param Alpha to Pinv Swap", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("CORAX_OPT_PARAM_ALPHA"), .replacement = "CORAX_OPT_PARAM_PINV" },
@@ -825,7 +818,6 @@ pub const all = [_]Operator{
     .{ .name = "BIO: RAxML Branch Length Bound Min to Max Swap", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("_brlen_min"), .replacement = "_brlen_max" },
     .{ .name = "BIO: RAxML Local Branch Length Bound Min to Max", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("min_brlen"), .replacement = "max_brlen" },
     .{ .name = "BIO: RAxML Local Branch Length Bound Max to Min", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("max_brlen"), .replacement = "min_brlen" },
-    // Kraken2 Domain Biological Operators
     .{ .name = "BIO: Kraken2 Toggle Mask to Spaced Seed Mask Swap", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("toggle_mask_"), .replacement = "spaced_seed_mask_" },
     .{ .name = "BIO: Kraken2 Spaced Seed Mask to Toggle Mask Swap", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("spaced_seed_mask_"), .replacement = "toggle_mask_" },
     .{ .name = "BIO: Kraken2 K-mer Length to Minimizer Length Swap", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("k_"), .replacement = "l_" },
@@ -861,7 +853,6 @@ pub const all = [_]Operator{
     .{ .name = "BIO: Kraken2 HLL Use Observed Cardinality Override to False", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("use_n_observed"), .replacement = "false" },
     .{ .name = "BIO: Kraken2 HLL Sparse Precision to Normal Precision Swap", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("pPrime"), .replacement = "p" },
     .{ .name = "BIO: Kraken2 HLL Sparse Registers to Normal Registers Swap", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("mPrime"), .replacement = "m" },
-    // Kallisto Domain Biological Operators
     .{ .name = "BIO: Kallisto Single-End to Long-Read Flag Swap", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("single_end"), .replacement = "long_read" },
     .{ .name = "BIO: Kallisto Has Mean FL to Truncated Mean Swap", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("has_mean_fl"), .replacement = "has_mean_fl_trunc" },
     .{ .name = "BIO: Kallisto Truncated Mean to Has Mean FL Swap", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("has_mean_fl_trunc"), .replacement = "has_mean_fl" },
@@ -870,7 +861,6 @@ pub const all = [_]Operator{
     .{ .name = "BIO: Kallisto Mapped Reads to Total Reads Counter Swap", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("nummapped"), .replacement = "numreads" },
     .{ .name = "BIO: Kallisto Shading Model to Union Heuristic Swap", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("use_shade"), .replacement = "do_union" },
     .{ .name = "BIO: Kallisto Maximum Fragment Length Bound Truncation", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("MAX_FRAG_LEN"), .replacement = "500" },
-    // Jellyfish Domain Biological Operators
     .{ .name = "BIO: Jellyfish Canonical Flag Inversion", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("canonical"), .replacement = "false" },
     .{ .name = "BIO: Jellyfish Canonical Flag Struct Inversion", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("canonical_flag"), .replacement = "false" },
     .{ .name = "BIO: Jellyfish Minimum Quality Phred Clamp", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("min_qual"), .replacement = "'@'" },
@@ -890,7 +880,6 @@ pub const all = [_]Operator{
     .{ .name = "BIO: Jellyfish K-mer Filter Pointer Swap", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("filter_"), .replacement = "filter_null_" },
     .{ .name = "BIO: Jellyfish Database Path Argument Swap", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("db_arg"), .replacement = "output_arg" },
     .{ .name = "BIO: Jellyfish Dumper Format Identification Swap", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("binary_dumper"), .replacement = "text_dumper" },
-    // Foldseek Domain Biological Operators
     .{ .name = "BIO: Foldseek Distance Scaling Parameter d0 Swap", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("d0"), .replacement = "1.0" },
     .{ .name = "BIO: Foldseek Local Search Distance Scaling d0 Swap", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("d0_search"), .replacement = "d0" },
     .{ .name = "BIO: Foldseek Local Search Distance Scaling Local d0 Swap", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("local_d0_search"), .replacement = "d0" },
@@ -915,7 +904,6 @@ pub const all = [_]Operator{
     .{ .name = "BIO: Foldseek 3Di to Amino Acid Substitution Matrix Swap", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("subMat3Di"), .replacement = "subMatAA" },
     .{ .name = "BIO: Foldseek TM-Score Filter Threshold Inversion", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("tmScoreThr"), .replacement = "0.5" },
     .{ .name = "BIO: Foldseek LDDT Score Filter Threshold Inversion", .class = .bio, .langs = &.{ .c, .cpp }, .predicate = makeIdentPred("lddtThr"), .replacement = "0.5" },
-    // Salmon Domain Biological Operators
     .{ .name = "BIO: Salmon Forgetting Factor Inversion", .class = .bio, .langs = &.{ .rust }, .predicate = makeIdentPred("forgetting_factor"), .replacement = "1.0" },
     .{ .name = "BIO: Salmon Burn-in Fragments Truncation", .class = .bio, .langs = &.{ .rust }, .predicate = makeIdentPred("burnin_frags"), .replacement = "1" },
     .{ .name = "BIO: Salmon Prior Mass Reset", .class = .bio, .langs = &.{ .rust }, .predicate = makeIdentPred("prior_mass"), .replacement = "mass" },

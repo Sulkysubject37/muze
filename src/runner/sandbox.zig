@@ -60,7 +60,7 @@ pub fn exec(
                 .exit_code = 0,
                 .signaled = true,
                 .signal = sig_val,
-                .timed_out = sig_val == 14, // SIGALRM
+                .timed_out = sig_val == 14,
             };
         },
         .stopped, .unknown => {
